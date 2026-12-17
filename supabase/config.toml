@@ -1,0 +1,13 @@
+project_id = "xauusd-trading-bot"
+
+[functions.mt5-price]
+verify_jwt = false
+
+[functions.mt5-trade]
+verify_jwt = false
+
+[functions.mt5-account]
+verify_jwt = false
+
+[functions.license-activate]
+verify_jwt = false

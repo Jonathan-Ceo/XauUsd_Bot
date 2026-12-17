@@ -1,0 +1,21 @@
+{
+  "projectId": "73702143",
+  "functions": {
+    "license-activate": {
+      "hasChanged": false,
+      "hash": "df2d8b01395beb10a672af509414857993c686255ee918d77226b5e1caf1c0bd"
+    },
+    "mt5-account": {
+      "hasChanged": false,
+      "hash": "83bf8dfbd50aa1e8fd24c30a9722c581db5a3ed32d43e50a1f2733f4b17441bd886dfa6c120c3653a43edd43d56768a7a8524dace1433ea93eb7a3e179870e45"
+    },
+    "mt5-price": {
+      "hasChanged": false,
+      "hash": "820676fe85a60fc2b32f1e996623f1a2c1bb04f9d180bdfc967739f32fc87255886dfa6c120c3653a43edd43d56768a7a8524dace1433ea93eb7a3e179870e45"
+    },
+    "mt5-trade": {
+      "hasChanged": false,
+      "hash": "224c369a825401cfe2ee1e1cba7f8b07ecac74c32c2d3336a975051f9109ab7a886dfa6c120c3653a43edd43d56768a7a8524dace1433ea93eb7a3e179870e45"
+    }
+  }
+}
