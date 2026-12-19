@@ -15,13 +15,10 @@ function json(body: unknown, status = 200): Response {
 
 const KEY_RE = /^GB-PREM-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 
-// Quarterly premium = 90 days; ultimate = 1 year; enterprise = never expires.
-function expiryFor(plan: string): string | null {
-  const now = Date.now();
+// Every activation code is a quarterly plan: 90 days from activation.
+function expiryFor(_plan: string): string | null {
   const day = 24 * 60 * 60 * 1000;
-  if (plan === 'premium') return new Date(now + 90 * day).toISOString();
-  if (plan === 'ultimate') return new Date(now + 365 * day).toISOString();
-  return null;
+  return new Date(Date.now() + 90 * day).toISOString();
 }
 
 Deno.serve(async (req: Request) => {

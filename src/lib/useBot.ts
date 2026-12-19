@@ -161,9 +161,26 @@ export function useBot(
         rsi_period: Number(s.rsi_period),
         rsi_overbought: Number(s.rsi_overbought),
         rsi_oversold: Number(s.rsi_oversold),
+        scale_step_pips: Number(s.scale_step_pips ?? 20),
       });
-      if (signal && !openTradesRef.current.some((t) => t.side === signal.action)) {
-        openTradeRef.current(signal.action, signal.reason);
+      if (signal) {
+        if (s.strategy === 'scaling') {
+          // Scaling adds to a winning position in the same direction instead
+          // of blocking it; new entries only when the last one is in profit
+          // by at least one step.
+          const step = Number(s.scale_step_pips ?? 20) * 0.1;
+          const sameSide = openTradesRef.current.filter((t) => t.side === signal.action);
+          const canScale = sameSide.length === 0 || sameSide.some((t) => {
+            const dir = signal.action === 'buy' ? 1 : -1;
+            return (current - Number(t.entry_price)) * dir >= step;
+          });
+          const opposite = openTradesRef.current.some((t) => t.side !== signal.action);
+          if (canScale && !opposite) {
+            openTradeRef.current(signal.action, `${signal.reason} · scaled add-on #${sameSide.length + 1}`);
+          }
+        } else if (!openTradesRef.current.some((t) => t.side === signal.action)) {
+          openTradeRef.current(signal.action, signal.reason);
+        }
       }
     }
   }, []);
@@ -185,6 +202,23 @@ export function useBot(
     })();
   }, [settingsLoaded]);
 
+  const resetDemo = useCallback(async () => {
+    // Close open positions at current price (so equity math stays consistent),
+    // then delete all trade history for a fresh demo start.
+    const current = priceRef.current;
+    for (const t of openTradesRef.current) {
+      await closeTradeRef.current(t, current, 'manual');
+    }
+    const { error } = await supabase.from('trades').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    if (error) {
+      setLastSignal('Could not reset the demo account. Please try again.');
+      return;
+    }
+    setOpenTrades([]);
+    setClosedTrades([]);
+    setLastSignal('Demo account reset — balance restored to starting value.');
+  }, []);
+
   const startingBalance = Number(settings.starting_balance);
   const realized = closedTrades.reduce((sum, t) => sum + Number(t.pnl ?? 0), 0);
   const balance = startingBalance + realized;
@@ -203,5 +237,6 @@ export function useBot(
     lastSignal,
     openTrade,
     closeTrade,
+    resetDemo,
   };
 }

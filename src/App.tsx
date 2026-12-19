@@ -218,7 +218,7 @@ export default function App() {
             <PriceChart history={feed.history} />
             <OpenPositions trades={bot.openTrades} price={feed.price} onClose={bot.closeTrade} />
           </div>
-          <SettingsPanel settings={settings} onChange={setSettings} />
+          <SettingsPanel settings={settings} onChange={setSettings} onReset={bot.resetDemo} />
         </div>
 
         <TradeHistory trades={bot.closedTrades} />

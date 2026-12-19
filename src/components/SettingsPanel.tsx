@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { BotSettings } from '@/lib/supabase';
-import { Save, Check } from 'lucide-react';
+import { Save, Check, RotateCcw } from 'lucide-react';
 
 interface Props {
   settings: BotSettings;
   onChange: (s: BotSettings) => void;
+  onReset: () => Promise<void>;
 }
 
-export function SettingsPanel({ settings, onChange }: Props) {
+export function SettingsPanel({ settings, onChange, onReset }: Props) {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [form, setForm] = useState(settings);
 
   useEffect(() => {
@@ -74,7 +76,9 @@ export function SettingsPanel({ settings, onChange }: Props) {
     <div className="rounded-2xl border border-neutral-800 bg-neutral-900 overflow-hidden h-fit">
       <div className="px-5 py-4 border-b border-neutral-800 flex items-center justify-between">
         <h2 className="font-medium">Strategy Settings</h2>
-        <span className="text-xs text-neutral-500">{form.strategy === 'ema_cross' ? 'EMA Cross' : 'RSI Reversal'}</span>
+        <span className="text-xs text-neutral-500">
+          {form.strategy === 'ema_cross' ? 'EMA Cross' : form.strategy === 'scaling' ? 'Scaling' : 'RSI Reversal'}
+        </span>
       </div>
       <div className="p-5 space-y-4">
         <label className="block">
@@ -86,6 +90,7 @@ export function SettingsPanel({ settings, onChange }: Props) {
           >
             <option value="ema_cross">EMA Crossover</option>
             <option value="rsi_reversal">RSI Reversal</option>
+            <option value="scaling">Scaling</option>
           </select>
         </label>
 
@@ -94,6 +99,12 @@ export function SettingsPanel({ settings, onChange }: Props) {
             <>
               {numberField('Fast EMA', 'ema_fast')}
               {numberField('Slow EMA', 'ema_slow')}
+            </>
+          ) : form.strategy === 'scaling' ? (
+            <>
+              {numberField('Fast EMA', 'ema_fast')}
+              {numberField('Slow EMA', 'ema_slow')}
+              {numberField('Scale step', 'scale_step_pips', 5, 'pips between adds')}
             </>
           ) : (
             <>
@@ -112,7 +123,46 @@ export function SettingsPanel({ settings, onChange }: Props) {
           {numberField('Risk / trade', 'risk_percent', 0.1, '%')}
           {numberField('Max open', 'max_open_trades')}
         </div>
-        {numberField('Starting balance', 'starting_balance', 100, '$')}
+        {numberField('Starting balance', 'starting_balance', 100, '
+          disabled={saving}
+          className={`w-full py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+            saved
+              ? 'bg-emerald-500/15 text-emerald-400'
+              : 'bg-amber-400 text-neutral-950 hover:bg-amber-300 disabled:opacity-50'
+          }`}
+        >
+          {saved ? (
+            <>
+              <Check size={16} /> Saved
+            </>
+          ) : (
+            <>
+              <Save size={16} /> {saving ? 'Saving…' : 'Save Settings'}
+            </>
+          )}
+        </button>
+        <p className="text-xs text-neutral-600 leading-relaxed">
+          Paper trading only — prices are simulated. No real money is involved. Settings apply to new trades; open
+          positions keep their original levels.
+        </p>
+      </div>
+    </div>
+  );
+}
+)}
+
+        <button
+          onClick={async () => {
+            if (!confirm('Reset the demo account? All trade history will be deleted and the balance restored to the starting value.')) return;
+            setResetting(true);
+            await onReset();
+            setResetting(false);
+          }}
+          disabled={resetting}
+          className="w-full py-2.5 rounded-lg text-sm font-medium border border-red-500/40 text-red-400 hover:bg-red-500/10 disabled:opacity-50 flex items-center justify-center gap-2"
+        >
+          <RotateCcw size={15} /> {resetting ? 'Resetting…' : 'Reset Demo Account'}
+        </button>
 
         <button
           onClick={save}
