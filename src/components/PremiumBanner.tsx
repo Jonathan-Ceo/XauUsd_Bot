@@ -209,7 +209,7 @@ export function PremiumBanner({ licenseKey, onDeactivate }: Props) {
                       <div className="text-[10px] text-neutral-400 mt-1">{p.cadence}</div>
                     </div>
                     <button
-                      disabled={isCurrent}
+                      disabled={isCurrent === true}
                       className={`mt-3 w-full py-2 rounded-lg text-xs font-semibold ${
                         isCurrent
                           ? 'bg-neutral-800 text-neutral-500 cursor-default'

@@ -40,6 +40,7 @@ export function SettingsPanel({ settings, onChange, onReset }: Props) {
         rsi_period: Number(form.rsi_period),
         rsi_overbought: Number(form.rsi_overbought),
         rsi_oversold: Number(form.rsi_oversold),
+        scale_step_pips: Number(form.scale_step_pips),
         trading_enabled: form.trading_enabled,
         max_open_trades: Number(form.max_open_trades),
         updated_at: new Date().toISOString(),
@@ -52,12 +53,7 @@ export function SettingsPanel({ settings, onChange, onReset }: Props) {
     }
   };
 
-  const numberField = (
-    label: string,
-    key: keyof BotSettings,
-    step = 1,
-    suffix?: string
-  ) => (
+  const numberField = (label: string, key: keyof BotSettings, step = 1, suffix?: string) => (
     <label className="block">
       <span className="text-xs text-neutral-400">
         {label} {suffix && <span className="text-neutral-600">{suffix}</span>}
@@ -123,33 +119,7 @@ export function SettingsPanel({ settings, onChange, onReset }: Props) {
           {numberField('Risk / trade', 'risk_percent', 0.1, '%')}
           {numberField('Max open', 'max_open_trades')}
         </div>
-        {numberField('Starting balance', 'starting_balance', 100, '
-          disabled={saving}
-          className={`w-full py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-            saved
-              ? 'bg-emerald-500/15 text-emerald-400'
-              : 'bg-amber-400 text-neutral-950 hover:bg-amber-300 disabled:opacity-50'
-          }`}
-        >
-          {saved ? (
-            <>
-              <Check size={16} /> Saved
-            </>
-          ) : (
-            <>
-              <Save size={16} /> {saving ? 'Saving…' : 'Save Settings'}
-            </>
-          )}
-        </button>
-        <p className="text-xs text-neutral-600 leading-relaxed">
-          Paper trading only — prices are simulated. No real money is involved. Settings apply to new trades; open
-          positions keep their original levels.
-        </p>
-      </div>
-    </div>
-  );
-}
-)}
+        {numberField('Starting balance', 'starting_balance', 100, '$')}
 
         <button
           onClick={async () => {

@@ -11,12 +11,13 @@ export interface BotSettings {
   risk_percent: number;
   sl_pips: number;
   tp_pips: number;
-  strategy: 'ema_cross' | 'rsi_reversal';
+  strategy: 'ema_cross' | 'rsi_reversal' | 'scaling';
   ema_fast: number;
   ema_slow: number;
   rsi_period: number;
   rsi_overbought: number;
   rsi_oversold: number;
+  scale_step_pips: number;
   trading_enabled: boolean;
   max_open_trades: number;
   updated_at: string;
